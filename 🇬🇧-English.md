@@ -1,1 +1,1 @@
-SPWallet mod documentation
+# SPWallet mod documentation
