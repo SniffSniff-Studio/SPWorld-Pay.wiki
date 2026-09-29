@@ -10,7 +10,6 @@ The mod works only on `sp.spworlds.ru` and `spm.spworlds.ru`.
 
 > 🔒 **Security.** Card tokens are stored **only on your computer**, in `config/spwallet-cards.json`, and are sent only to the official SPWorlds API for requests you make: balances, transfers, looking up a player's cards. The file is not encrypted — **never share it with anyone**: a token is enough to transfer AR from your card.
 
-> 🛡️ **SP administration.** We, the developers, contacted the SP administration and gave them the mod's source code in advance so they could review it. The source code is also open to everyone on [GitHub](https://github.com/Foxanto/SPWallet).
 
 ---
 
