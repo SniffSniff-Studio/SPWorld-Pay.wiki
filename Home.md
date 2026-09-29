@@ -1,6 +1,6 @@
 # SPWallet Wiki
 
-Клиентский мод для Fabric: карты СП/СПм, баланс, переводы и оплата прямо в Minecraft.
+Клиентский мод для Fabric: карты СП/СПм, баланс, переводы и оплата прямо в Minecraft.<br>
 A Fabric client mod: SP/SPm bank cards, balances, transfers and payments right inside Minecraft.
 
 ## Выберите язык / Choose a language
