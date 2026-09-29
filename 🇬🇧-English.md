@@ -10,6 +10,8 @@ The mod works only on `sp.spworlds.ru` and `spm.spworlds.ru`.
 
 > 🔒 **Security.** Card tokens are stored **only on your computer**, in `config/spwallet-cards.json`, and are sent only to the official SPWorlds API for requests you make: balances, transfers, looking up a player's cards. The file is not encrypted — **never share it with anyone**: a token is enough to transfer AR from your card.
 
+> 🛡️ **SP administration.** We, the developers, contacted the SP administration and gave them the mod's source code in advance so they could review it. The source code is also open to everyone on [GitHub](https://github.com/Foxanto/SPWallet).
+
 ---
 
 ## Installation
@@ -109,6 +111,8 @@ After a successful transfer the mod tells you how much was sent and where, and p
 
 You don't need to know the card number.
 
+![Transfer by nickname](https://cdn.modrinth.com/data/OQaJ0vQ2/images/fc4cee5de2a2871caee9e4f558a4631fe6144359.gif)
+
 1. Open the **By nickname** tab.
 2. Enter the player's nickname and click **Find**.
 3. The mod lists that player's cards — pick the one to send to.
@@ -132,11 +136,15 @@ The SPWorlds API allows **200 requests per minute**. Opening the wallet costs on
 
 Hold **Shift** and **right-click** a shop sign: the wallet opens with the recipient, amount and comment already filled in. Check the details and click **⇄ Transfer**.
 
+![Sign payment](https://cdn.modrinth.com/data/OQaJ0vQ2/images/930e1a730036edaed559f3bddbbae967ba19986e.gif)
+
 > The mod **never transfers anything on its own**. A sign only fills in the form; the money goes when you click the button.
 
 Regular and hanging signs both work. The mod reads both sides, starting with the one you are facing.
 
 ### For sellers: how to write a sign
+
+No special format is required, signs can look however you like. **The main thing is to include a card number or a player nickname.** Ideally add the amount and a comment too: then the buyer only has to click **Transfer**.
 
 #### The simple way
 
@@ -206,6 +214,8 @@ Sign payments can be turned off in the [settings](#settings).
 
 SPWallet can read QR codes drawn on maps (the Minecraft map item).
 
+![Scanning a QR code](https://cdn.modrinth.com/data/OQaJ0vQ2/images/644ebcca1470b9022eef46a5a50f9ac77840bb95.gif)
+
 ### How to scan
 
 * **Map in an item frame:** hold **Shift** and **right-click** the frame.
@@ -237,7 +247,7 @@ Card: 79907
 100 AR
 ```
 
-Generate a QR code with this text in any generator and put it on a map (for example with a mod or plugin for images on maps). A map is only 128 × 128 pixels, so keep the text short: the less text, the bigger the squares and the more reliable the scan.
+Generate a QR code with this text in any generator and draw it on a map. A map is only 128 × 128 pixels, so keep the text short: the less text, the bigger the squares and the more reliable the scan.
 
 QR codes can be turned off in the [settings](#settings).
 
@@ -273,6 +283,8 @@ All of this can be turned off in the [settings](#settings): **Balances on the HU
 ## Incoming money notifications
 
 When AR arrives on your card, the mod shows a notification with a sound:
+
+![Incoming AR](https://cdn.modrinth.com/data/OQaJ0vQ2/images/b2d7559a37496c686cfd4f4aa8e2f272a70c953b.gif)
 
 ```
 Money in: Main
@@ -382,6 +394,18 @@ Options → Controls → **SPWallet**:
 
 ## FAQ
 
+#### Can I get banned for this mod?
+
+We, the developers, contacted the SP administration and gave them the mod's source code in advance for review. The mod only uses the official public SPWorlds API, the same one bots use. The source code is open on [GitHub](https://github.com/Foxanto/SPWallet), so anyone can check it.
+
+#### Will there be versions for other Minecraft versions, Forge or NeoForge?
+
+The mod is always updated to the Minecraft version the SP and SPm servers run on. Forge and NeoForge support isn't planned for now. If enough players ask, we can add it, but updates would then take longer.
+
+#### Where can I ask a question?
+
+For now, only in [Issues](https://github.com/Foxanto/SPWallet/issues) on GitHub.
+
 #### The wallet doesn't open on `Z`
 
 * Make sure you are on `sp.spworlds.ru` or `spm.spworlds.ru`. The wallet doesn't work on other servers.
@@ -425,8 +449,7 @@ Debug mode lets you check the interface and sign parsing without an SP account a
 
 **How to turn it on:**
 
-* **Debug build** — a version of the mod with debug mode already on. Download: `<link>`.
-* **By hand** — set `isDebuging: true` in `config/spwallet.json5` and restart the game.
+* **In the regular mod** — set `isDebuging: true` in `config/spwallet.json5` and restart the game.
 * **From source** — running `./gradlew runClient` or `./gradlew runClientGameTest` turns it on automatically.
 
 **What changes:**
@@ -439,9 +462,31 @@ Debug mode lets you check the interface and sign parsing without an SP account a
 | Signs | | both sides and the parse result are written to the log |
 | QR codes | | the decoded text is written to the log; scanning works outside SP too |
 
-> ⚠️ In debug mode the mod makes **no real requests at all, including transfers**: **Transfer** shows success, but no AR is sent. Don't turn it on if you use the wallet for real. Keep a separate build or launcher profile for debugging.
+> ⚠️ In debug mode the mod makes **no real requests at all, including transfers**: **Transfer** shows success, but no AR is sent. Don't turn it on if you use the wallet for real. Use a separate launcher profile for debugging.
 
 **Where to find the log:** `logs/latest.log` in the game folder. It shows why a particular sign or QR code didn't work, and it's what to attach to an [issue](https://github.com/Foxanto/SPWallet/issues).
+
+### Test build (gametest)
+
+The [`src/gametest`](https://github.com/Foxanto/SPWallet/tree/main/src/gametest) folder holds Fabric client game tests. They launch real Minecraft with the mod in debug mode, open screens, place signs, play sounds and save screenshots. No SP account or API access is needed.
+
+```bash
+./gradlew runClientGameTest
+```
+
+The game opens by itself, runs the tests and closes. Screenshots end up in `build/run/clientGameTest/screenshots/`: handy for checking the interface by eye, for example after changing a layout or the theme.
+
+| Test | What it checks |
+|---|---|
+| `ScreenGameTest` | opens every screen of the mod and checks the interface was built; the mod's keys in Controls; switching to **By nickname** for a letter card number |
+| `OverlayGameTest` | the inventory card panel on every side, balances on the HUD, the light theme, the HUD position editor, the incoming money notification |
+| `SignPaymentGameTest` | parsing sign text in every supported format |
+| `HangingSignGameTest` | places a regular and hanging signs in a world and reads both sides |
+| `SoundGameTest` | sounds from every source: built-in, resource pack, `.ogg` and `.wav` in the audios folder; the sound picker screen |
+
+The "interface was built" check matters: owo-lib catches layout errors and only shows a toast, so a broken screen looks empty instead of crashing the game.
+
+Not covered by tests: clicking interface elements (copying the card number and so on) and the `/spwapi` command.
 
 ### The `/spwapi` command
 
@@ -449,8 +494,13 @@ Debug mode lets you check the interface and sign parsing without an SP account a
 /spwapi <card> [endpoint]
 ```
 
-Sends a GET request to the SPWorlds API on behalf of a saved card and prints the status and response into chat as is. The default endpoint is `card`; `accounts/me` is also available. It's a client command: nothing is sent to the Minecraft server, and only you see the output.
+A plain GET request to the SPWorlds API on behalf of a saved card. It's there to see **the exact server response and its format**, so the code can parse it correctly. The command prints the HTTP status and the raw response body into chat, unprocessed.
 
+The default endpoint is `card`, and `accounts/me` is in the suggestions, but any endpoint that answers GET works.
+
+Why it matters: the [official API docs](https://github.com/sp-worlds/api-docs/wiki) don't always match reality. For example, the docs say `accounts/me` has a `city` field (an object or `null`), while the API actually returns `cities`, an array. Before writing code for a new endpoint, check its response with this command.
+
+* It's a client command: nothing is sent to the Minecraft server, and only you see the output.
 * The command **ignores debug mode** and always calls the real API.
 * The token is **not printed**, but the `accounts/me` response contains your account data, so don't show it on stream.
 * The response has a **[copy]** button.
