@@ -6,7 +6,7 @@ The mod works only on `sp.spworlds.ru` and `spm.spworlds.ru`.
 
 > AR (алмазная руда, diamond ore) is the currency of SP servers. The server and its chat are in Russian, so a few in-game messages below are quoted in Russian.
 
-**Contents:** [Installation](#installation) · [Adding cards](#adding-cards) · [Wallet and transfers](#wallet-and-transfers) · [Sign payments](#sign-payments) · [QR codes](#qr-codes) · [Balances on the HUD](#balances-on-the-hud) · [Incoming money notifications](#incoming-money-notifications) · [Sounds](#sounds) · [Settings](#settings) · [FAQ](#faq)
+**Contents:** [Installation](#installation) · [Adding cards](#adding-cards) · [Wallet and transfers](#wallet-and-transfers) · [Sign payments](#sign-payments) · [QR codes](#qr-codes) · [Balances on the HUD](#balances-on-the-hud) · [Incoming money notifications](#incoming-money-notifications) · [Sounds](#sounds) · [Settings](#settings) · [FAQ](#faq) · [For developers](#for-developers-debugging)
 
 > 🔒 **Security.** Card tokens are stored **only on your computer**, in `config/spwallet-cards.json`, and are sent only to the official SPWorlds API for requests you make: balances, transfers, looking up a player's cards. The file is not encrypted — **never share it with anyone**: a token is enough to transfer AR from your card.
 
@@ -51,13 +51,23 @@ To move your cards to another computer, copy `spwallet-cards.json`.
 
 ## Adding cards
 
-The mod adds cards by itself. When the server posts its card management message in chat:
+Cards are added through the SPWorlds website, you never need to type a token by hand.
 
-```
-[Card name] Управление картой [Копир. токен] [Копир. айди]
-```
+1. Join the server the card belongs to **and stay online**: the token message arrives in chat.
+2. Open the wallet on the website:
+   * SP — https://spworlds.ru/sp/wallet
+   * SPm — https://spworlds.ru/spm/wallet
+3. Click the **Share** button («Поделиться») on the card you want.
+4. In the **Share card** window, under **API**, click **Generate a new API token** («Сгенерировать новый API токен»).
+5. The server sends you a private chat message:
 
-SPWallet opens the **Add card** screen and asks whether to save it. Click **Yes** and the card appears in the wallet.
+   ```
+   [Card name] Управление картой [Копир. токен] [Копир. айди]
+   ```
+
+6. SPWallet opens the **Add card** screen by itself. Click **Yes** and the card appears in the wallet.
+
+> ⚠️ If this card is already connected to another bot or mod, you will most likely have to update the token there too after generating a new one.
 
 * The card is saved for the server you are on: SP and SPm cards are kept separately.
 * A card that is already saved is not offered again.
@@ -385,6 +395,7 @@ Options → Controls → **SPWallet**:
 #### The mod doesn't offer to add my card
 
 * Check that **Offer to save cards** is on in the [settings](#settings).
+* When generating the token on the website, you must be in game on the same server (SP or SPm) as the card.
 * A card that is already saved is not offered again.
 
 #### A sign doesn't work
@@ -402,4 +413,52 @@ No. Signs, QR codes and clicking a player only fill in the form. A transfer is s
 
 #### Found a bug / have an idea
 
-Open an [issue](https://github.com/Foxanto/SPWallet/issues) on GitHub.
+Open an [issue](https://github.com/Foxanto/SPWallet/issues) on GitHub. If it's about a sign or a QR code, attach the log from [debug mode](#for-developers-debugging).
+
+---
+
+## For developers: debugging
+
+### Debug mode
+
+Debug mode lets you check the interface and sign parsing without an SP account and without touching the real API.
+
+**How to turn it on:**
+
+* **Debug build** — a version of the mod with debug mode already on. Download: `<link>`.
+* **By hand** — set `isDebuging: true` in `config/spwallet.json5` and restart the game.
+* **From source** — running `./gradlew runClient` or `./gradlew runClientGameTest` turns it on automatically.
+
+**What changes:**
+
+| | Normal mode | Debug mode |
+|---|---|---|
+| Where the wallet opens | SP/SPm only | any server and singleplayer (as SP) |
+| Cards | your saved cards | test cards, if none are saved |
+| API requests | real | **not sent at all**, balances and numbers are fake |
+| Signs | | both sides and the parse result are written to the log |
+| QR codes | | the decoded text is written to the log; scanning works outside SP too |
+
+> ⚠️ In debug mode the mod makes **no real requests at all, including transfers**: **Transfer** shows success, but no AR is sent. Don't turn it on if you use the wallet for real. Keep a separate build or launcher profile for debugging.
+
+**Where to find the log:** `logs/latest.log` in the game folder. It shows why a particular sign or QR code didn't work, and it's what to attach to an [issue](https://github.com/Foxanto/SPWallet/issues).
+
+### The `/spwapi` command
+
+```
+/spwapi <card> [endpoint]
+```
+
+Sends a GET request to the SPWorlds API on behalf of a saved card and prints the status and response into chat as is. The default endpoint is `card`; `accounts/me` is also available. It's a client command: nothing is sent to the Minecraft server, and only you see the output.
+
+* The command **ignores debug mode** and always calls the real API.
+* The token is **not printed**, but the `accounts/me` response contains your account data, so don't show it on stream.
+* The response has a **[copy]** button.
+
+### Building from source
+
+```bash
+./gradlew build
+```
+
+The jar ends up in `build/libs/`. Requires JDK 21 or newer. More in the [README](https://github.com/Foxanto/SPWallet#readme).
